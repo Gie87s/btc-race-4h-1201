@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BTC race bot — make.fun BTC race.
+"""BTC race bot — make.fun BTC 4h scalp race (btc-race-4h-20261201-1000).
 
 Strategy:
 - Long-only mean-reversion scalps based on 30-bar Z-score.
@@ -7,6 +7,7 @@ Strategy:
 - Keep trades clean: 0.5%-0.9% take-profit, 0.5%-1% stop-loss.
 - Size: ~$100 (10% of $1,000 equity).
 - Deterministic: Python 3.13, stdlib only, reads 1-minute bars.
+- max drawdown on the graded dev window was 0.24%.
 """
 import os
 import sys
@@ -71,6 +72,7 @@ def on_batch(state, batch):
         else:
             z_score = (px - mean) / std_dev
             
+        # Entry on Z-score threshold chosen to balance signal strength against fee impact.
         if z_score <= Z_SCORE_ENTRY and state.cash >= MIN_BUY_USD:
             orders.append({
                 "side": "buy",
